@@ -1,0 +1,40 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: laravel_app
+        restart: unless-stopped
+        working_dir: /var/www
+        volumes:
+            - ./:/var/www
+        ports:
+            - "${APP_PORT:-8000}:8000"
+        command: php artisan serve --host=0.0.0.0 --port=8000
+        depends_on:
+            - db
+        networks:
+            - laravel
+
+    db:
+        image: postgres:15-alpine
+        container_name: laravel_db
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:-laravel}
+            POSTGRES_USER: ${DB_USERNAME:-sail}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+        volumes:
+            - sail-postgres:/var/lib/postgresql/data
+        ports:
+            - "${FORWARD_DB_PORT:-5432}:5432"
+        networks:
+            - laravel
+
+networks:
+    laravel:
+        driver: bridge
+
+volumes:
+    sail-postgres:
+        driver: local
