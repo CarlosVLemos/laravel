@@ -5,7 +5,7 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 
 # Instala dependências. Preferir 'dist' é mais rápido para builds.
-RUN composer install --no-interaction --prefer-dist --ignore-platform-reqs
+RUN composer install --no-interaction --no-scripts --prefer-dist --ignore-platform-reqs
 
 # Estágio 2: Imagem final da aplicação
 FROM php:8.2-fpm-alpine
